@@ -1,4 +1,3 @@
-
 Scalala is a numerical linear algebra library for Scala supporting rich Matlab-like operators on vectors and matrices and a library of numerical and plotting routines. Scalala takes it inspiration from numerical programming environments such as Matlab and R, that can easily express linear algebra as simple expressions involving matrices and vectors. However, general purpose programming with richer data structures in these environments ranges from slow to painful. Scalala is designed to bridge the convenience of a syntax and performance of linear algebra libraries and the flexibility of general purpose programming.
 
 # Preliminaries
@@ -258,6 +257,7 @@ Note that the returned type correctly abstracts over both the collection type (k
 
 Default implementations exist for all tensor types, but some code paths have been optimized to defer to special-purpose numerical optimizations provided by linear algebra backends like BLAS and LAPACK sometimes. 
 
+```scala
 scala> x.t * x
 res42: Double = 17.6184
 
@@ -268,6 +268,7 @@ res43: scalala.tensor.dense.DenseMatrix[Double] =
  -0.0000  -0.0000  0.0  ...
  -3.3300  -1.7999  0.0  ...
  -6.6600  -3.5999  0.0  ...
+```
 
 Systems of equations can be solved using the "\" operator:
 
@@ -303,6 +304,8 @@ ylabel("y axis")
 saveas("lines.png") // save current figure as a .png, eps and pdf also supported
 ```
 
+[[lines.png|frame|alt=Lines plotting using Scalala]]
+
 Then we'll add a new subplot and plot a histogram of 1 million normally distributed random numbers into 100 buckets.
 
 ```scala
@@ -312,6 +315,8 @@ title("A normal distribution")
 saveas("subplots.png")
 ```
 
+[[subplots.png|frame|alt=Subplots of a plot, including a histogram]]
+
 Scalala also supports the Matlab-like "image" command, here imaging a random matrix.
 
 ```scala
@@ -319,6 +324,7 @@ figure(2)
 image(DenseMatrix.rand(200,200))
 saveas("image.png")
 ```
+[[image.png|frame|alt=Image plots]]
 
 # Conclusion
 
