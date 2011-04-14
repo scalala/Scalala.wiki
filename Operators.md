@@ -1,4 +1,3 @@
-
 # Operators in Scalala
 
 One design goal of Scalala is to elegantly express mathematical operators on arbitrary collections of heterogeneous numeric types, whether or not they are part of scalala's tensor type hierarchy.
