@@ -1,0 +1,325 @@
+
+Scalala is a numerical linear algebra library for Scala supporting rich Matlab-like operators on vectors and matrices and a library of numerical and plotting routines. Scalala takes it inspiration from numerical programming environments such as Matlab and R, that can easily express linear algebra as simple expressions involving matrices and vectors. However, general purpose programming with richer data structures in these environments ranges from slow to painful. Scalala is designed to bridge the convenience of a syntax and performance of linear algebra libraries and the flexibility of general purpose programming.
+
+# Preliminaries
+
+Scalala is [hosted on github](https://github.com/scalala/Scalala) and is built with [sbt](http://code.google.com/p/simple-build-tool/), which is included in the repo.
+
+Run sbt (./sbt) and invoke one or more of the following targets:
+
+*  compile     -- Builds the library
+*  test        -- Runs the unit tests
+*  doc         -- Builds scaladoc for the public API
+*  proguard    -- Builds a distributable jar
+
+## Using scalala in your project:
+
+Scalala is hosted at the [scala-tools repo](http://scala-tools.org/).
+
+For **SBT**, Add these lines to your SBT project definition:
+
+```scala
+val scalaToolsSnapshots = "Scala Tools Snapshots" at "http://scala-tools.org/repo-snapshots/"
+val scalala = "org.scalala" %% "scalala" % "1.0.0.RC2-SNAPSHOT"
+```
+
+For **Maven**: Add the following repository and dependency blocks to your pom.xml
+
+```html
+<repository>
+  <id>scala-tools.org</id>
+  <name>Scala-Tools Maven2 Repository</name>
+  <url>http://scala-tools.org/repo-snapshots</url>
+</repository>
+
+<dependency>
+  <groupId>org.scalala</groupId>
+  <artifactId>scalala_2.8.1</artifactId>
+  <version>1.0.0.RC2-SNAPSHOT</version>
+</dependency>
+```
+
+
+# The Scalala console
+
+Scalala is designed to enable interactive exploration through the console.  To start up a console session, first build a Scalala executable jar and by running sbt's `proguard` target, and then:
+
+  java -jar target/scala_2.8.1/scalala*.min.jar
+
+The console is a standard Scala console in a which a few objects are imported automatically:
+
+```scala
+import scalala.scalar._;
+import scalala.tensor.::;
+import scalala.tensor.mutable._;
+import scalala.tensor.dense._;
+import scalala.tensor.sparse._;
+import scalala.library.Library._;
+import scalala.library.LinearAlgebra._;
+import scalala.library.Statistics._;
+import scalala.library.Plotting._;
+import scalala.operators.Implicits._;
+```
+These lines import the basic Scalala data types (`scalala.scalar._` and `scalala.tensor._`), most of the standard scalala library (`scalala.library._`), as well as the implicits conversions that support enriching the built-in collections with mathematical operators (`scalala.operators.Implicits._`).
+
+In the next sections, we'll take a tour of what you can do with Scalala.
+
+# Working with Vectors and Matrices
+
+Scalala supports a rich set of data types that can be easily extended in user applications, described in the [DataTypes] page, but to get started, let's first play with Vectors and Matrices, the main ingredients of any linear algebra library. Vectors and matrices are both types of tensors, which store double values at positions indexed by one or more integers.  Vector extends `Tensor[Int]` because it is indexed by a single Int whereas Matrix extends `Tensor[(Int,Int)]` because it is indexed by a row and column offset.
+
+First, let's request a dense vector of zeros using a constructor method:
+
+```scala
+scala> val x = DenseVector.zeros[Double](5)
+x: scalala.tensor.dense.DenseVectorCol[Double] = 
+0.0
+0.0
+0.0
+0.0
+0.0
+```
+
+Here we make a column vector of zeros of type Double.  We can specify any type of `scalala.scalar.Scalar` in square brackets `[]` - e.g. Int, Float, Long, Boolean, Complex.  And there are other ways we could create the vector - such as with a literal `DenseVector(1,2,3)` or with a call to fill or tabulate.
+
+The vector object supports accessing and updating double valued data elements by their index in 0 to x.length-1.  The vector is "dense" because it is backed by an Array[Double], but could as well have created a `SparseVector.zeros[Double](5)`, which does not allocate memory for zeros.
+
+```scala
+scala> x(0)
+res0: Double = 0.0
+
+scala> x(1) = 2
+
+scala> x
+res2: scalala.tensor.dense.DenseVectorCol[Double] = 
+0.0
+2.0
+0.0
+0.0
+0.0
+```
+
+You can also access or update a range of elements at with slicing.
+
+```scala
+scala> x(3 to 4) := .5
+res8: scalala.tensor.mutable.Vector[Double] = 
+0.5
+0.5
+
+scala> x
+res9: scalala.tensor.dense.DenseVectorCol[Double] = 
+0.0
+2.0
+0.0
+0.5
+0.5
+```
+
+The slice operator constructs a read-through and write-through view of the given elements in the underlying vector.  You set its values using the vectorized-set operator `:=`.  You could as well have set it to a compatibly sized tensor.
+
+```scala
+scala> x(0 to 1) := DenseVector(.1,.2)
+
+scala> x
+res11: scalala.tensor.dense.DenseVectorCol[Double] = 
+0.1
+0.2
+0.0
+0.5
+0.5
+```
+
+Similarly, a DenseMatrix can be created with a constructor method call, and its elements can be accessed and updated.
+
+```scala
+scala> val m = DenseMatrix.zeros[Int](5,5)
+m: scalala.tensor.dense.DenseMatrix[Int] = 
+0  0  0  0  0  
+0  0  0  0  0  
+0  0  0  0  0  
+0  0  0  0  0  
+0  0  0  0  0
+
+scala> m(2,1) = 3
+
+scala> m
+res15: scalala.tensor.dense.DenseMatrix[Int] = 
+0  0  0  0  0  
+0  0  0  0  0  
+0  3  0  0  0  
+0  0  0  0  0  
+0  0  0  0  0 
+```
+
+The rows and columns of m can be accessed as Vectors.
+
+```scala
+scala> (m.numRows, m.numCols)
+res10: (Int, Int) = (5,5)
+
+scala> m(::,1)
+res17: scalala.tensor.dense.DenseVectorCol[Int] = 
+0
+0
+3
+0
+0
+
+scala> m(4,::) := DenseVector(1,2,3,4,5).t  // transpose to match row shape
+res38: scalala.tensor.dense.DenseVectorRow[Int] = 1 2 3 4 5
+
+scala> m
+res39: scalala.tensor.dense.DenseMatrix[Int] = 
+0  0  0  0  0  
+0  0  0  0  0  
+0  3  0  0  0  
+0  0  0  0  0  
+1  2  3  4  5  
+```
+
+Assignments with incompatible cardinality or a larger numeric type won't compile.  Assignments with incompatible size will throw a DomainException:
+
+```scala
+scala> m := x
+<console>:36: error: Could not find a way to scalala.operators.OpSet scalala.tensor.dense.DenseVectorCol[Double] into scalala.tensor.dense.DenseMatrix[Int]
+       m := x
+```
+
+```scala
+scala> m := DenseMatrix.zeros[Int](3,3)
+scalala.tensor.domain.DomainException: Incompatible domain: TableDomain(3,3)
+```
+
+Sub-matrices can be sliced and updated, and literal matrices can be specified using a simple tuple-based syntax.
+
+```scala
+scala> m(0 to 1, 0 to 1) := DenseMatrix((3,1),(-1,-2)) 
+res78: scalala.tensor.mutable.Matrix[Int] = 
+ 3   1 
+-1  -2
+
+scala> m
+res79: scalala.tensor.dense.DenseMatrix[Int] = 
+ 3   1   0  0  0  
+-1  -2   0  0  0  
+ 0   3   0  0  0  
+ 0   0   0  0  0  
+ 1   2   3  4  5
+```
+
+Elements of a tensor can be updated with standard operators:
+
+```scala
+scala> x(0) += .01
+0.11
+0.2
+0.0
+0.5
+0.5
+```
+
+The tensor as a whole can also be updated by a scalar or by another tensor with compatible domain. Tensors can be updated by a scalar with += -= *= /= %= :^=. Tensors can be updated by another tensor with := :+= :-= :*= :/= :%= :^=, where the ":" is used to denote element-wise updates (like matlab's "."). Note that because :+= and :-= are defined element-wise, the colon is optional. The scalar operator :^= is prefixed with a colon to disambiguate from (square) matrix exponentiation.
+
+```scala
+scala> x += 1
+res27: scalala.tensor.dense.DenseVectorCol[Double] = 
+1.11
+1.2
+1.0
+1.5
+1.5
+
+scala> x :*= DenseVector(-2,-1,0,1,2)
+res40: scalala.tensor.dense.DenseVectorCol[Double] = 
+-2.22
+-1.2
+0.0
+1.5
+3.0
+```
+
+# Operators
+
+Scalala supports a rich library of operators defined on vectors and matrices. Tensors can be composed with scalar updates + - * / :^ or with other tensors with compatible domain using :+ :- :* :/ :^. Comparison operators (:== :!= < :< > :> <= :<= >= :>= && :&& || :||) also exist, which create binary vectors. Again, the ":" prefix for :+ :- and the comparison operators can be left out, (except for == and != which have special meaning in terms of .equals in Scala). * and \ are also supported as matrix-vector or matrix-matrix operations.
+
+```scala
+
+scala> m * x
+res41: scalala.tensor.dense.DenseVectorCol[Double] = 
+ -7.860
+  4.620
+ -3.599
+  0.000
+  16.38
+```
+
+Note that the returned type correctly abstracts over both the collection type (keeping the return type as dense and a column) as well as the value type (the result of multiplying and Int by a Double is a Double).
+
+Default implementations exist for all tensor types, but some code paths have been optimized to defer to special-purpose numerical optimizations provided by linear algebra backends like BLAS and LAPACK sometimes. 
+
+scala> x.t * x
+res42: Double = 17.6184
+
+scala> x * x.t
+res43: scalala.tensor.dense.DenseMatrix[Double] = 
+  4.9284   2.6640 -0.0  ... (2 more)
+  2.6640   1.4400 -0.0  ...
+ -0.0000  -0.0000  0.0  ...
+ -3.3300  -1.7999  0.0  ...
+ -6.6600  -3.5999  0.0  ...
+
+Systems of equations can be solved using the "\" operator:
+
+```scala
+scala> DenseMatrix.eye[Double](5) // identity matrix
+res44: scalala.tensor.dense.DenseMatrix[Double] = 
+1.0  0.0  0.0  0.0  0.0  
+0.0  1.0  0.0  0.0  0.0  
+0.0  0.0  1.0  0.0  0.0  
+0.0  0.0  0.0  1.0  0.0  
+0.0  0.0  0.0  0.0  1.0
+
+scala> (m + DenseMatrix.eye[Double](5)) \ x
+res44: scalala.tensor.dense.DenseVectorCol[Double] = 
+-2.22
+-1.2
+3.6
+1.5
+-1.53
+```
+
+# Exploring the standard library
+
+Scalala comes with a library of matlab-like matrix and vector operations and plotting commands. These methods are documented in scaladoc (sbt doc) for the traits in the scalala.library package. First, let's plot some lines and save the image to file. All the actual plotting work is done by the excellent JFreeChart library.
+
+```scala
+val x = DenseVector.range(0,100) / 100.0;
+plot.hold = true
+plot(x, x :^ 2)
+plot(x, x :^ 3, '.')
+xlabel("x axis")
+ylabel("y axis")
+saveas("lines.png") // save current figure as a .png, eps and pdf also supported
+```
+
+Then we'll add a new subplot and plot a histogram of 1 million normally distributed random numbers into 100 buckets.
+
+```scala
+subplot(2,1,2)
+hist(DenseVector.randn(1000000),100)
+title("A normal distribution")
+saveas("subplots.png")
+```
+
+Scalala also supports the Matlab-like "image" command, here imaging a random matrix.
+
+```scala
+figure(2)
+image(DenseMatrix.rand(200,200))
+saveas("image.png")
+```
+
+# Conclusion
+
+Now that you know the basics, enjoy playing with Scalala. Please send questions or comments to the [Scalala Google group](groups.google.com/group/scalala).
