@@ -304,7 +304,7 @@ ylabel("y axis")
 saveas("lines.png") // save current figure as a .png, eps and pdf also supported
 ```
 
-[[lines.png|frame|alt=Lines plotting using Scalala]]
+[[qs-lines.png|frame|alt=Lines plotting using Scalala]]
 
 Then we'll add a new subplot and plot a histogram of 1 million normally distributed random numbers into 100 buckets.
 
@@ -315,7 +315,7 @@ title("A normal distribution")
 saveas("subplots.png")
 ```
 
-[[subplots.png|frame|alt=Subplots of a plot, including a histogram]]
+[[qs-subplots.png|frame|alt=Subplots of a plot, including a histogram]]
 
 Scalala also supports the Matlab-like "image" command, here imaging a random matrix.
 
@@ -324,7 +324,7 @@ figure(2)
 image(DenseMatrix.rand(200,200))
 saveas("image.png")
 ```
-[[image.png|frame|alt=Image plots]]
+[[qs-image.png|frame|alt=Image plots]]
 
 # Conclusion
 
