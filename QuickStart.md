@@ -240,7 +240,7 @@ res40: scalala.tensor.dense.DenseVectorCol[Double] =
 
 # Operators
 
-Scalala supports a rich library of operators defined on vectors and matrices. Tensors can be composed with scalar updates + - * / :^ or with other tensors with compatible domain using :+ :- :* :/ :^. Comparison operators (:== :!= < :< > :> <= :<= >= :>= && :&& || :||) also exist, which create binary vectors. Again, the ":" prefix for :+ :- and the comparison operators can be left out, (except for == and != which have special meaning in terms of .equals in Scala). * and \ are also supported as matrix-vector or matrix-matrix operations.
+Scalala supports a rich library of operators defined on vectors and matrices. Tensors can be composed with scalar updates + - * / :^ or with other tensors with compatible domain using :+ :- :* :/ :^. Comparison operators (:== :!= :< :> :<= :>=) also exist, which create Boolean-valued vectors. The ":" prefix is optional for :+  and for :-. The * and \ operators are also supported as matrix-vector or matrix-matrix operations.
 
 ```scala
 
