@@ -218,7 +218,7 @@ scala> x(0) += .01
 0.5
 ```
 
-The tensor as a whole can also be updated by a scalar or by another tensor with compatible domain. Tensors can be updated by a scalar with += -= *= /= %= :^=. Tensors can be updated by another tensor with := :+= :-= :*= :/= :%= :^=, where the ":" is used to denote element-wise updates (like matlab's "."). Note that because :+= and :-= are defined element-wise, the colon is optional. The scalar operator :^= is prefixed with a colon to disambiguate from (square) matrix exponentiation.
+The tensor as a whole can also be updated by a scalar or by another tensor with compatible domain. Tensors can be updated by a scalar with `+= -= *= /= %= :^=`. Tensors can be updated by another tensor with `:= :+= :-= :*= :/= :%= :^=`, where the ":" is used to denote element-wise updates (like matlab's "."). Note that because `:+=` and `:-=` are defined element-wise, the colon is optional. The scalar operator `:^=` is prefixed with a colon to disambiguate from (square) matrix exponentiation.
 
 ```scala
 scala> x += 1
@@ -240,7 +240,7 @@ res40: scalala.tensor.dense.DenseVectorCol[Double] =
 
 # Operators
 
-Scalala supports a rich library of operators defined on vectors and matrices. Tensors can be composed with scalar updates + - * / :^ or with other tensors with compatible domain using :+ :- :* :/ :^. Comparison operators (:== :!= :< :> :<= :>=) also exist, which create Boolean-valued vectors. The ":" prefix is optional for :+  and for :-. The * and \ operators are also supported as matrix-vector or matrix-matrix operations.
+Scalala supports a rich library of operators defined on vectors and matrices. Tensors can be composed with scalar updates `+ - * / % :^` or with other tensors with compatible domain using `:+ :- :* :/ :% :^`. Comparison operators (`:== :!= :< :> :<= :>=`) also exist, which create Boolean-valued vectors. The ":" prefix is optional for `:+` and for `:-`. The `*` and `\` operators are also supported as matrix-vector or matrix-matrix operations.
 
 ```scala
 
