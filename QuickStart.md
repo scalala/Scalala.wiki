@@ -4,12 +4,13 @@ Scalala is a numerical linear algebra library for Scala supporting rich Matlab-l
 
 Scalala is [hosted on github](https://github.com/scalala/Scalala) and is built with [sbt](http://code.google.com/p/simple-build-tool/), which is included in the repo.
 
-Run sbt (./sbt) and invoke one or more of the following targets:
+Run sbt (./sbt) and first invoke `update` to download Scalala's dependencies.  Then, you can run one or more of the following targets:
 
-*  compile     -- Builds the library
-*  test        -- Runs the unit tests
-*  doc         -- Builds scaladoc for the public API
-*  proguard    -- Builds a distributable jar
+*  `update`      -- Downloads Scalala's dependencies
+*  `compile`     -- Builds the library
+*  `test`        -- Runs the unit tests
+*  `doc`         -- Builds scaladoc for the public API
+*  `proguard`    -- Builds a distributable jar
 
 ## Using scalala in your project:
 
@@ -41,7 +42,7 @@ For **Maven**: Add the following repository and dependency blocks to your pom.xm
 
 # The Scalala console
 
-Scalala is designed to enable interactive exploration through the console.  To start up a console session, first build a Scalala executable jar and by running sbt's `proguard` target, and then:
+Scalala is designed to enable interactive exploration through the console.  To start up a console session, first build a Scalala executable jar  `proguard` target, and then:
 
   java -jar target/scala_2.8.1/scalala*.min.jar
 
