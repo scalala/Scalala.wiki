@@ -218,7 +218,9 @@ scala> x(0) += .01
 0.5
 ```
 
-The tensor as a whole can also be updated by a scalar or by another tensor with compatible domain. Tensors can be updated by a scalar with `+= -= *= /= %= :^=`. Tensors can be updated by another tensor with `:= :+= :-= :*= :/= :%= :^=`, where the ":" is used to denote element-wise updates (like matlab's "."). Note that because `:+=` and `:-=` are defined element-wise, the colon is optional. The scalar operator `:^=` is prefixed with a colon to disambiguate from (square) matrix exponentiation.
+# Operators
+
+Scalala supports a rich library of operators defined on vectors and matrices. Tensors can be updated by a scalar value or by another tensor of the same domain (e.g. same size matrices). Tensors can be updated by a scalar with `+= -= *= /= %= :^=`.  Tensors can be updated by another tensor with `:= :+= :-= :*= :/= :%= :^=`, where the ":" is used to denote element-wise updates.  (Think of `:` like Matlab's `.`.)  Because `:+=` and `:-=` are only defined element-wise, the colon is optional, so you can just write `+=` and `-=`. The scalar operator `:^=` is prefixed with a colon to disambiguate from (square) matrix exponentiation.
 
 ```scala
 scala> x += 1
@@ -238,9 +240,7 @@ res40: scalala.tensor.dense.DenseVectorCol[Double] =
 3.0
 ```
 
-# Operators
-
-Scalala supports a rich library of operators defined on vectors and matrices. Tensors can be composed with scalar updates `+ - * / % :^` or with other tensors with compatible domain using `:+ :- :* :/ :% :^`. Comparison operators (`:== :!= :< :> :<= :>=`) also exist, which create Boolean-valued vectors. The ":" prefix is optional for `:+` and for `:-`. The `*` and `\` operators are also supported as matrix-vector or matrix-matrix operations.
+Instead of mutation, new tensors can be created as the result of an operation with another tensor `+ - * / % :^` or with other tensors using the **pairwise operators** `:+ :- :* :/ :% :^` that act on tensors with the same dimensions.  Comparison operators (`:== :!= :< :> :<= :>=`) also exist, which create Boolean-valued tensors.  Because `+` and `-` are always pairwise, their `:` prefix is optional and always mean the same as `:+` and `:-`.  By contrast, The `*` and `\` operators represent **shaped multiplication** and require their arguments to be conformant:  e.g. a matrix of size m*n can be multiplied only by a column vector of length n or a matrix of size n*k.
 
 ```scala
 
@@ -270,7 +270,7 @@ res43: scalala.tensor.dense.DenseMatrix[Double] =
  -6.6600  -3.5999  0.0  ...
 ```
 
-Systems of equations can be solved using the "\" operator:
+Systems of equations can be solved using the `\` operator:
 
 ```scala
 scala> DenseMatrix.eye[Double](5) // identity matrix
