@@ -1,4 +1,6 @@
 
+## Building Scalala
+
 Scalala is [hosted on github](https://github.com/scalala/Scalala) and is built with [sbt](http://code.google.com/p/simple-build-tool/), which is included in the repo.
 
 Run sbt (./sbt) and first invoke `update` to download Scalala's dependencies.  Then, you can run one or more of the following targets:
@@ -63,7 +65,7 @@ In the next sections, we'll take a tour of what you can do with Scalala.
 
 # Working with Vectors and Matrices
 
-Scalala supports a rich set of data types that can be easily extended in user applications, described in the [DataTypes] page, but to get started, let's first play with Vectors and Matrices, the main ingredients of any linear algebra library. Vectors and matrices are both types of tensors, which store double values at positions indexed by one or more integers.  Vector extends `Tensor[Int]` because it is indexed by a single Int whereas Matrix extends `Tensor[(Int,Int)]` because it is indexed by a row and column offset.
+Scalala supports a rich set of data types that can be easily extended in user applications, described in the [DataTypes] page, but to get started, let's first play with Vectors and Matrices, the main ingredients of any linear algebra library. Vectors and matrices are both types of tensors, which store numeric values at positions indexed by one or more integers.  So a Vector of Doubles extends `Tensor[Int,Double]]` because it is indexed by a single Int whereas Matrix extends `Tensor[(Int,Int),Double]` because it is indexed by a row and column offset.
 
 First, let's request a dense vector of zeros using a constructor method:
 
@@ -77,9 +79,9 @@ x: scalala.tensor.dense.DenseVectorCol[Double] =
 0.0
 ```
 
-Here we make a column vector of zeros of type Double.  We can specify any type of `scalala.scalar.Scalar` in square brackets `[]` - e.g. Int, Float, Long, Boolean, Complex.  And there are other ways we could create the vector - such as with a literal `DenseVector(1,2,3)` or with a call to fill or tabulate.
+Here we make a column vector of zeros of type Double.  We can specify any type of `scalala.scalar.Scalar` in square brackets `[]` - e.g. Int, Float, Long, Boolean, Complex.  And there are other ways we could create the vector - such as with a literal `DenseVector(1,2,3)` or with a call to `fill` or `tabulate`.
 
-The vector object supports accessing and updating double valued data elements by their index in 0 to x.length-1.  The vector is "dense" because it is backed by an Array[Double], but could as well have created a `SparseVector.zeros[Double](5)`, which does not allocate memory for zeros.
+The vector object supports accessing and updating data elements by their index in `0` to `x.length-1`.  The vector is "dense" because it is backed by an Array[Double], but could as well have created a `SparseVector.zeros[Double](5)`, which would not allocate memory for zeros.
 
 ```scala
 scala> x(0)
