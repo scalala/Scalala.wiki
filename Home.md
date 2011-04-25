@@ -6,7 +6,7 @@ Scalala's type system extends the designed of the Scala 2.8 collections with ric
 
 ```scala
 val x = DenseVector(1,2,3);
-x.t * x == 30 
+x.t * x == 14 
 x * x.t == DenseMatrix((1,2,3),(2,4,6),(3,6,9))
 ```
 
