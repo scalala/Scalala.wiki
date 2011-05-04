@@ -1,6 +1,6 @@
 Scalala is a numerical linear algebra library for Scala supporting rich Matlab-like operators on vectors and matrices and a library of numerical and plotting routines.  Scalala takes it inspiration from numerical programming environments such as Matlab and R, that can easily express linear algebra as simple expressions involving matrices and vectors. However, general purpose programming with richer data structures in these environments ranges from slow to painful.  Scalala is designed to bring in the syntax and performance of linear algebra libraries with the flexibility of general purpose programming in Scala.
 
-> **Documentation Links** | [[QuickStart]] | [[Operators]] | DataTypes | More eventually ...
+> **Support:** [User Group](https://groups.google.com/forum/#!forum/scalala) || **Documentation:** [[QuickStart]] | [[Operators]] | ...
 
 Scalala's type system extends the designed of the Scala 2.8 collections with rich data types supporting numerically valued collections, such as vectors (with an `Int` key and any numerical value) and matrices (with an `(Int,Int)` key).  Scalala defines operators on these collections that allow them to be manipulated in a statically type-safe way with simple syntax like `x.t * x` for an inner product of two vectors, where `x.t` transposes the column vector `x` to a row vector:
 
@@ -24,4 +24,4 @@ Scala's implicit resolution rules allow highly optimized code-paths to be plugge
 
 The library also supports matlab-like plotting routines.  When combined with the Scala interpreter, Scalala is an able Scala-hosted interactive data analysis platform.
 
-> **Documentation Links** | [[QuickStart]] | [[Operators]] | DataTypes | More eventually ...
+> **Support:** [User Group](https://groups.google.com/forum/#!forum/scalala) || **Documentation:** [[QuickStart]] | [[Operators]] | ...
