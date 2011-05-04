@@ -1,4 +1,3 @@
-
 ## Building Scalala
 
 Scalala is [hosted on github](https://github.com/scalala/Scalala) and is built with [sbt](http://code.google.com/p/simple-build-tool/), which is included in the repo.
@@ -326,6 +325,4 @@ saveas("image.png")
 ```
 [[qs-image.png|frame|alt=Image plots]]
 
-# Conclusion
-
-Now that you know the basics, enjoy playing with Scalala. Please send questions or comments to the [Scalala Google group](groups.google.com/group/scalala).
+> **Support:** [User Group](https://groups.google.com/forum/#!forum/scalala) || **Documentation:** [[QuickStart]] | [[Operators]] | ...
