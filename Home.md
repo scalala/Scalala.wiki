@@ -15,7 +15,7 @@ The library also enriches Scala's built-in collection types with similar operato
 ```scala
 import scalala.operators.Implicits._
 Map("a" -> 1, "b" -> 2) * 2 == Map("a" -> 2, "b" -> 4)
-(1,2,3) + (5,1,2) == (6,3,5)
+(1,2) + (5,1) == (6,3)
 Array(2,3,4) :/ 2.0 == Array(0.5,1.5,2.0)
 (List(1,2), Map("a"->1.0, "b"->2.0)) + 1 == (List(2,3), Map("a"->2.0, "b"->3.0))
 ```
