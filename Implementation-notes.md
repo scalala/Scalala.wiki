@@ -72,3 +72,73 @@ This typechecks and runs. `CCSMatrix.zeros` creates some `SparseVectorCol` insta
 ```
 
 Now the compiler will generate one version of this method for general objects (as before) and each of `Int`, `Long`, `Float`, `Double`. So, if you call `CCSMatrix.zeros` in a context that knows `V` is one of these four primitive types, it will use the version that is specialized for that, and in turn, produce `SparseVectorCol` and `CCSMatrix` instances specialized to that primitive type.
+
+# Implicits threading
+
+## Implicit resolution
+
+Scala resolves implicits using the statically available reference types. If a value has static type `A`, even though at run-time it will be an instance of `B`, then the implicits will be resolved against `A`. Consider this contrived example:
+
+```scala
+class Foo
+class Bar extends Foo
+
+implicit val fooToString = (f: Foo) => "Got a Foo"
+implicit val barToString = (f: Foo) => "Got a Bar"
+
+def withToString[A](a: A)(implicitly asString: A => String): String = asString(s)
+
+val a : Foo = new Bar
+withToString(a) // prints "Got a Foo", not "Got a Bar"
+```
+
+This normally does minimal harm, as people tend to leave type annotations off scalac is very good at inferring types. However, when you throw in generics, this can lead to unexpected pain.
+
+## Threading Implicits for Matrix Operations
+
+Here's a simple function that will compute the sum of the 0th column of a matrix.
+
+```scala
+def sumZeroColumn[M <: Matrix[Double]](m: M) = m(::, 0).sum
+
+// apply this to a dense matrix
+val dm = DenseMatrix((1,2), (3,4))
+val sum = sumZeroColumn(dm) // 4
+```
+
+The code compiles and runs, but it may not be doing quite what you expect. The call to `m(::, 0)` takes implicit parameters that depend upon the type of the matrix. In this context, all the compiler knows is that `M <: Matrix[Double]`, so it finds an implicit that satisfies this. However, we are calling it with a DoubleMatrix that supplies its own implicit that more efficiently implements the column slice. To allow `sumZeroColumn` to use this efficient operation we need to make it aware of it.
+
+```scala
+def sumZeroColumn[M <: Matrix[Double], Col <: Tensor1[Int, Double]]
+                 (m: M)
+                 (implicit colSlice: CanSliceCol[MatrixDouble, Int, Int, Double, Col] =
+   colSlice(m, 0).sum
+```
+
+Here we've passed in colSlice as an implicit parameter and used this to perform the slicing operation. This allows us to capture the operation from the call-site, where the type of M may be known more exactly. Now when we call `sumZeroColumn(dm)`, the compiler will look up a value for `colSlice` that is optimal for `DenseMatrix`. We also had to add an additional type parameter, `Col`, to the signature as we don't know up-front what the type of the column returned by the slice will be. We could have simply used `Tensor1[Int, Double]` in-line, but this form is preferred because a) it's more explicit, and b) it allows us to use Col in the search for other implicits e.g. those supplying division or multiplication of the column by some value.
+
+## Implicit resolution proceeds from left to righ
+
+If there are several implicit parameters, scalac satisfies them from left to right, and in each position finds the single most specific implicit value that it can. This means that it is very important to put things in the right order if the resolution of one implicit should affect the resolution of another.
+
+Here is a signature from some real code that uses scalala.
+
+```scala
+
+  def apply[M <: Matrix[Double], CV1 <: CV2, CV2 <: Vector[Double]]
+  (m: M)
+  (implicit
+   csc: CanSliceCol[M, Int, Int, Double, Int, CV1],
+   divVS: BinaryOp[CV2, Double, OpDiv, CV2],
+   mulMS: BinaryOp[M, Double, OpMulMatrixBy, M],
+   mulMM: BinaryOp[M, M, OpMulMatrixBy, M],
+   subMM: BinaryOp[M, M, OpSub, M],
+   cmvM: CanMapValues[M, Double, Double, M])
+  : Stream[(Double, M)]
+```
+
+This `apply` method returns a stream of matrices together with an error value. In my application, I take from the stream until the error value is small enough. You can see that it passes in a bewildering array of implicit values. The ordering is critical. `CV1` is the type resulting from slicing a column from the matrix. `CV2` is a type supported by division of a vector by a `Double`. If the first and second implicit where swapped, then `CV2` would be resolved first by the most-specific implicit that was able to provide division of any kind of `Vector[Double]`. This would almost certainly not be an operation that would be suitable for the very specific kind of vector representing the column sliced from our matrix, so at that point the compiler would produce an error.
+
+The rule of thumb is to order implicits so that the most specific types are resolved first. Here, `CV1` is the most specific type, as can be shown from  the constaint `CV1 <: CV2`. So, it must be resolved first.
+
+The first time I tried to implement this method, I actually had a single type variable `CV` used in both places. For some calls to the function the implicit resolution failed. This was because it was searching for a `CanSliceCol[...]` and `BinaryOp[... OpDiv ...]` with exactly matching types. This is overly strict - we only need the resulting column to be usable as input to the division operation, and by the normal rules of OOP, that means it can be a sub-type. 
