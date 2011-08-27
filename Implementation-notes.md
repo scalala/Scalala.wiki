@@ -39,22 +39,36 @@ def bar[@specialized(Int, Long, Double) K(k: K): K = foo(k)
 As a concrete example, here is real code from the scalala source:
 
 ```scala
-implicit def canSliceTensor[K1, K2, V:Scalar] =
-new CanSliceTensor[Tensor[K1,V], K1, K2, Tensor[K2,V]] {
-  override def apply(from : Tensor[K1,V], keymap : scala.collection.Map[K2,K1]) =
-    new TensorSlice.FromKeyMap[K1, K2, V, Tensor[K1,V]](from, keymap);
+def zeros[V](rows: Int, cols: Int)(implicit s: Scalar[V]) = {
+  implicit val mf = implicitly[Scalar[V]].manifest;
+  implicit val dv = implicitly[Scalar[V]].defaultArrayValue;
+
+  val data = new Array[SparseVectorCol[V]](cols)
+  var c = 0;
+  while(c < cols) {
+    data(c) = SparseVectorCol.zeros(rows)
+    c = c + 1
+  }
+  new CCSMatrix[V](rows, cols, data)
 }
 ```
 
-This typechecks and runs. However, `TensorSlice.FromKeyMap` ultimately extends `TensorSlice`, introduced as:
+This typechecks and runs. `CCSMatrix.zeros` creates some `SparseVectorCol` instances and a `CCSMatrix`, both of which are parameterised over `V`. At the time this code is compiled, it doesn't know the concrete type of V, so it has no choice but to instantiate `SparseVectorCol` and `CCSMatrix` for general objects, even if `V` happens to be a type for which these classes are specialised. To fix this, we need to ensure that the `zeros` method itself is specialized for `V`.
+
 
 ```scala
-trait TensorSlice
-[@specialized(Int,Long) K1, @specialized(Int,Long) K2,
- @specialized(Int,Long,Float,Double,Boolean) V, +Coll <: Tensor[K1, V]]
+  def zeros[@specialized(Int, Long, Float, Double) V](rows: Int, cols: Int)(implicit s: Scalar[V]) = {
+    implicit val mf = implicitly[Scalar[V]].manifest;
+    implicit val dv = implicitly[Scalar[V]].defaultArrayValue;
+
+    val data = new Array[SparseVectorCol[V]](cols)
+    var c = 0;
+    while(c < cols) {
+      data(c) = SparseVectorCol.zeros(rows)
+      c = c + 1
+    }
+    new CCSMatrix[V](rows, cols, data)
+  }
 ```
 
-So, the entire path from `canSliceTensor` to `TensorSlice` needs to be `@specialized`, or calls to `canSlicetensor` will result in boxing.
-
-```scala
-```
+Now the compiler will generate one version of this method for general objects (as before) and each of `Int`, `Long`, `Float`, `Double`. So, if you call `CCSMatrix.zeros` in a context that knows `V` is one of these four primitive types, it will use the version that is specialized for that, and in turn, produce `SparseVectorCol` and `CCSMatrix` instances specialized to that primitive type.
