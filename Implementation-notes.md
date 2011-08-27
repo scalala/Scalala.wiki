@@ -75,6 +75,10 @@ Now the compiler will generate one version of this method for general objects (a
 
 # Implicits threading
 
+Scalala makes heavy use of a type-class-centric design, where most polymorphic operations are represented as strategies rather than as methods. For example, when multiplying two matrices, the actual operation is delegated to an instance of type `BinaryOp[M1 <: Matrix[V], M2 <: Matrix[V], OpMatrixMult, M3 <: Matrix[V]]`. This allows various implementations of this operation optimized for various matrix representations to be dropped in. For example, multiplying two sparse matrices may be implemented differently from that optimized for a dense row-major with a dense column-major matrix.
+
+There are type-classes for most aspects of matrix, vector and scalar manipulation. They are structured so that there is always a fall-back implementation. However, performance is gained by using very specific implementations. To avoid users needing to know what strategies to use where, scalala uses the scala implicit resolution mechanism to do much of the hard work for you. This means that for simple use, scalala "just works". However, for more advanced work, you must be aware of implicits, and take this into account.
+
 ## Implicit resolution
 
 Scala resolves implicits using the statically available reference types. If a value has static type `A`, even though at run-time it will be an instance of `B`, then the implicits will be resolved against `A`. Consider this contrived example:
@@ -93,6 +97,27 @@ withToString(a) // prints "Got a Foo", not "Got a Bar"
 ```
 
 This normally does minimal harm, as people tend to leave type annotations off scalac is very good at inferring types. However, when you throw in generics, this can lead to unexpected pain.
+
+```scala
+def fa[A](a: A <: Foo) = withToString(a)
+withToString(new Bar) // prints "Got a Foo"
+```
+
+In this example, `fa` chains to `withToString`. The problem is that inside `fa`, the compiler only knows that `a` is an instance of `Foo`. So, the call to `withToString` expands to `withToString(a)(fooToString)`. When we invoke it as `fa[Bar]`, there's no way to propagate that extra knowledge to the implict. To do so, you would need to explicitly chain the implicit through `fa`:
+
+```scala
+def fa[A](a: A <: Foo)(implicitly aToString: A => String) = withToString(a)
+withToString(new Bar) // prints "Got a Bar"
+```
+
+Now, scalac can expand the implicits to give:
+
+```scala
+def fa[A](a: A <: Foo)(implicitly aToString: A => String) = withToString(a)(aToString)
+withToString(new Bar)(barToString) // prints "Got a Bar"
+```
+
+The benefit of using implicits and type-classes is the degree of flexibility it affords, independent of the original objects. The associated cost is that you need to take responsibility for chaining implicits where that makes sense.
 
 ## Threading Implicits for Matrix Operations
 
