@@ -334,6 +334,7 @@ variance(dv) // somewhere around 1/12
 ```
 
 We can also sum out Matrices along various axes:
+
 ```scala
 val dm = DenseMatrix.rand(10, 20)
 sum(dm, Axis.Horizontal) // row vector
@@ -341,7 +342,8 @@ sum(dm, Axis.Vertical) // column vector
 ```
 
 There's also normalization of vectors and matrices:
-```
+
+```scala
 val dv = DenseVector.rand(100)
 normalize(dv,1) // sums to 1
 normalize(dv,2) // has euclidean length 1
