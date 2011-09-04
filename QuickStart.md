@@ -325,4 +325,29 @@ saveas("image.png")
 ```
 [[qs-image.png|frame|alt=Image plots]]
 
+Finally, one of the most useful pieces of scalala.library is simple "Library" which consists of basic mathematical functions and constants. For example, we can compute the mean and variance of a Vector:
+
+```scala
+val dv = DenseVector.rand(100)
+mean(dv) // somewhere around 1/2
+variance(dv) // somewhere around 1/12
+```
+
+We can also sum out Matrices along various axes:
+```scala
+val dm = DenseMatrix.rand(10, 20)
+sum(dm, Axis.Horizontal) // row vector
+sum(dm, Axis.Vertical) // column vector
+```
+
+There's also normalization of vectors and matrices:
+```
+val dv = DenseVector.rand(100)
+normalize(dv,1) // sums to 1
+normalize(dv,2) // has euclidean length 1
+val dm = DenseMatrix.rand(10, 20)
+normalizeCols(dm, 1) // each column sums to 1
+normalizeRows(dm, 1) // each row sums to 1
+```
+
 > **Support:** [User Group](https://groups.google.com/forum/#!forum/scalala) || **Documentation:** [[QuickStart]] | [[Operators]] | ...
