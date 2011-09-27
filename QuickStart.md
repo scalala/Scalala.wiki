@@ -16,9 +16,22 @@ Scalala is hosted at the [scala-tools repo](http://scala-tools.org/).
 
 For **SBT**, Add these lines to your SBT project definition:
 
+* For SBT versions < 0.10
+
 ```scala
 val scalaToolsSnapshots = "Scala Tools Snapshots" at "http://scala-tools.org/repo-snapshots/"
 val scalala = "org.scalala" %% "scalala" % "1.0.0.RC2-SNAPSHOT"
+```
+* For SBT versions 0.10.x
+
+```scala
+libraryDependencies  ++= Seq(
+            // other dependencies here
+            "org.scalala" %% "scalala" % "1.0.0.RC2-SNAPSHOT"
+)
+// or resolvers += ScalaToolsSnapshots
+resolvers += "Scala Tools Snapshots" at "http://scala-tools.org/repo-snapshots/"
+scalaVersion := "2.9.0"
 ```
 
 For **Maven**: Add the following repository and dependency blocks to your pom.xml
