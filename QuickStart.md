@@ -20,24 +20,25 @@ For **SBT**, Add these lines to your SBT project definition:
 
 ```scala
 val scalaToolsSnapshots = "Scala Tools Snapshots" at "http://scala-tools.org/repo-snapshots/"
-val scalala = "org.scalala" %% "scalala" % "1.0.0.RC2-SNAPSHOT"
+val scalala = "org.scalala" %% "scalala_2.9.0" % "1.0.0.RC2-SNAPSHOT"
 ```
 * For SBT versions 0.10.x
 
 ```scala
 libraryDependencies  ++= Seq(
             // other dependencies here
-            "org.scalala" %% "scalala" % "1.0.0.RC2-SNAPSHOT"
+            "org.scalala" %% "scalala_2.9.0" % "1.0.0.RC2-SNAPSHOT"
 )
 
 resolvers ++= Seq(
             // other resolvers here
             "Scala Tools Snapshots" at "http://scala-tools.org/repo-snapshots/",
-            "ondex" at "http://ondex.rothamsted.bbsrc.ac.uk/nexus/content/groups/public",
-            "ScalaNLP Maven2" at "http://repo.scalanlp.org/repo"
+            "ScalaNLP Maven2" at "http://repo.scalanlp.org/repo",
+            // You may want to add the following, though it doesn't seem necessary:
+            //"ondex" at "http://ondex.rothamsted.bbsrc.ac.uk/nexus/content/groups/public",
 )
 
-scalaVersion := "2.9.0"
+scalaVersion := "2.9.0" // Also works with the newer "2.9.0-1"
 ```
 
 For **Maven**: Add the following repository and dependency blocks to your pom.xml
