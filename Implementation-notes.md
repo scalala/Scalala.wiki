@@ -142,7 +142,7 @@ def sumZeroColumn[M <: Matrix[Double], Col <: Tensor1[Int, Double]]
 
 Here we've passed in colSlice as an implicit parameter and used this to perform the slicing operation. This allows us to capture the operation from the call-site, where the type of M may be known more exactly. Now when we call `sumZeroColumn(dm)`, the compiler will look up a value for `colSlice` that is optimal for `DenseMatrix`. We also had to add an additional type parameter, `Col`, to the signature as we don't know up-front what the type of the column returned by the slice will be. We could have simply used `Tensor1[Int, Double]` in-line, but this form is preferred because a) it's more explicit, and b) it allows us to use Col in the search for other implicits e.g. those supplying division or multiplication of the column by some value.
 
-## Implicit resolution proceeds from left to righ
+## Implicit resolution proceeds from left to right
 
 If there are several implicit parameters, scalac satisfies them from left to right, and in each position finds the single most specific implicit value that it can. This means that it is very important to put things in the right order if the resolution of one implicit should affect the resolution of another.
 
