@@ -27,7 +27,7 @@ val scalala = "org.scalala" %% "scalala_2.9.0" % "1.0.0.RC2-SNAPSHOT"
 ```scala
 libraryDependencies  ++= Seq(
             // other dependencies here
-            "org.scalala" %% "scalala_2.9.0" % "1.0.0.RC2-SNAPSHOT"
+            "org.scalala" %% "scalala" % "1.0.0.RC2-SNAPSHOT"
 )
 
 resolvers ++= Seq(
