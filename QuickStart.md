@@ -20,25 +20,24 @@ For **SBT**, Add these lines to your SBT project definition:
 
 ```scala
 val scalaToolsSnapshots = "Scala Tools Snapshots" at "http://scala-tools.org/repo-snapshots/"
-val scalala = "org.scalala" %% "scalala_2.9.0" % "1.0.0.RC2-SNAPSHOT"
+val scalala = "org.scalala" %% "scalala_2.9.1" % "1.0.0.RC3-SNAPSHOT"
 ```
+
 * For SBT versions 0.10.x
 
 ```scala
 libraryDependencies  ++= Seq(
             // other dependencies here
-            "org.scalala" %% "scalala" % "1.0.0.RC2-SNAPSHOT"
+            "org.scalala" %% "scalala" % "1.0.0.RC3-SNAPSHOT"
 )
 
 resolvers ++= Seq(
             // other resolvers here
             "Scala Tools Snapshots" at "http://scala-tools.org/repo-snapshots/",
             "ScalaNLP Maven2" at "http://repo.scalanlp.org/repo",
-            // You may want to add the following, though it doesn't seem necessary:
-            //"ondex" at "http://ondex.rothamsted.bbsrc.ac.uk/nexus/content/groups/public",
 )
 
-scalaVersion := "2.9.0" // Also works with the newer "2.9.0-1"
+scalaVersion := "2.9.1"
 ```
 
 For **Maven**: Add the following repository and dependency blocks to your pom.xml
@@ -52,8 +51,8 @@ For **Maven**: Add the following repository and dependency blocks to your pom.xm
 
 <dependency>
   <groupId>org.scalala</groupId>
-  <artifactId>scalala_2.8.1</artifactId>
-  <version>1.0.0.RC2-SNAPSHOT</version>
+  <artifactId>scalala_2.9.1</artifactId>
+  <version>1.0.0.RC3-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -62,7 +61,7 @@ For **Maven**: Add the following repository and dependency blocks to your pom.xm
 
 Scalala is designed to enable interactive exploration through the console.  To start up a console session, first build a Scalala executable jar  `proguard` target, and then:
 
-  java -jar target/scala_2.8.1/scalala*.min.jar
+  java -jar target/scala_2.9.1/scalala*.min.jar
 
 The console is a standard Scala console in a which a few objects are imported automatically:
 
