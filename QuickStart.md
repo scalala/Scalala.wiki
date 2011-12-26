@@ -16,13 +16,6 @@ Scalala is hosted at the [scala-tools repo](http://scala-tools.org/).
 
 For **SBT**, Add these lines to your SBT project definition:
 
-* For SBT versions < 0.10
-
-```scala
-val scalaToolsSnapshots = "Scala Tools Snapshots" at "http://scala-tools.org/repo-snapshots/"
-val scalala = "org.scalala" %% "scalala_2.9.1" % "1.0.0.RC3-SNAPSHOT"
-```
-
 * For SBT versions 0.10.x
 
 ```scala
@@ -34,10 +27,18 @@ libraryDependencies  ++= Seq(
 resolvers ++= Seq(
             // other resolvers here
             "Scala Tools Snapshots" at "http://scala-tools.org/repo-snapshots/",
-            "ScalaNLP Maven2" at "http://repo.scalanlp.org/repo",
+            "ScalaNLP Maven2" at "http://repo.scalanlp.org/repo"
 )
 
 scalaVersion := "2.9.1"
+```
+
+* For SBT versions < 0.10
+
+```scala
+val scalaToolsSnapshots = "Scala Tools Snapshots" at "http://scala-tools.org/repo-snapshots/"
+val scalaNlpRepo = "ScalaNLP Maven2" at "http://repo.scalanlp.org/repo"
+val scalala = "org.scalala" %% "scalala_2.9.1" % "1.0.0.RC3-SNAPSHOT"
 ```
 
 For **Maven**: Add the following repository and dependency blocks to your pom.xml
@@ -47,6 +48,12 @@ For **Maven**: Add the following repository and dependency blocks to your pom.xm
   <id>scala-tools.org</id>
   <name>Scala-Tools Maven2 Repository</name>
   <url>http://scala-tools.org/repo-snapshots</url>
+</repository>
+
+<repository>
+  <id>scalanlp.org</id>
+  <name>ScalaNLP Maven2 Repository</name>
+  <url>http://repo.scalanlp.org/repo</url>
 </repository>
 
 <dependency>
