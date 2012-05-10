@@ -41,6 +41,9 @@ val scalaNlpRepo = "ScalaNLP Maven2" at "http://repo.scalanlp.org/repo"
 val scalala = "org.scalala" %% "scalala_2.9.1" % "1.0.0.RC3-SNAPSHOT"
 ```
 
+If this fails to resolve, you may try the following in sbt:
+*  `publish-local`
+
 For **Maven**: Add the following repository and dependency blocks to your pom.xml
 
 ```html
