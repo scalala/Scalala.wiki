@@ -1,4 +1,3 @@
-
 # Purpose
 
 Questions are scattered throughout this, and I'll bold them.
@@ -132,6 +131,7 @@ As for the new implicit groups, I'm tentatively calling these Blas1, Blas2, Muta
 
 There also needs to be an implicit for Transpose, and probably a few others.
 
+**One issue that I haven't resolved yet** is how to handle the double dispatch. We want to get static types right (i.e. DV + DV = DV, SV + SV = SV, DV + SV = DV). The best I've come up with is to have Blas objects arranged in a "dynamic hierarchy" forming a kind of registry. Each Blas object has a parent. For instance, the Blas[DV,DV] object would have Blas[Vector,Vector] as a parent, and it would register its arguments with the parent object dynamically. I'm not that happy with this solution, but I'm not sure what else we can do. I want to be able to allow users to add new Vectors, etc. and also to use different implementations of Blas... This last might be optional, since they can just define their own vector type, if they want.
 
 # What else?
 
