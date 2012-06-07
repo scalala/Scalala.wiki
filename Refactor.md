@@ -26,7 +26,7 @@ Fourth, we should organize operators around something a little closer to either 
 
 ## Project level reorganization
 
-The simplest thing that needs to happen is the separation of linear algebra and numerics into its own chunk. I alway want to drop support for 2.8, if that's ok, so that we can get rid of a few deprecation warnings in the 2.9 build. 
+The simplest thing that needs to happen is the separation of linear algebra and numerics into its own chunk. I also want to drop support for 2.8, if that's ok, so that we can get rid of a few deprecation warnings in the 2.9 build. 
 
 **More broadly, I'm not sure what to do about the 1.0.0 wall.** Do we just just move past 1.0 and accept it as a mistake? Do we keep generating RC's even though presumably things are not in fact release candidates? Do we go back to 0.5 or 0.6? 
 
@@ -59,7 +59,7 @@ This gives a trait like:
       // etc
     }
 
-To a mathematician, NumericOps should probably be called Vector, and the class we call Vector should be called... EuclideanVector? Or something. But, it seems like a mistake to do that, so I'm not sure what to call the root of the hiearchy. Until I hear a better proposal, I'm going to continue calling it NumericOps. **What should we name this class?**
+To a mathematician, NumericOps should probably be called Vector, and the class we call Vector should be called... CoordinateVector? Or something. But, it seems like a mistake to do that, so I'm not sure what to call the root of the hiearchy. Until I hear a better proposal, I'm going to continue calling it NumericOps. **What should we name this class?**
 
 Also note that this trait doesn't have a distinct BinaryOp[This, Op, That, Result] for each kind of trait. While the flexibility allowed is admirable, I'm not sure it's worthwhile. In particular, it makes generic code much harder to write: you have to specify each distinct operation you want to allow, when generally if you can get one you can get all of them. Blas may not be the right name for this. Blas1 could be written "VectorSpace" or "InnerProductSpace", but I'm not sure what to call Blas2, which is supposed to allow matrix multiply. We'll probably need a few extra capabilities traits (like Solve), but for the most part we can probably just group the operators.
 
