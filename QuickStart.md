@@ -26,7 +26,7 @@ libraryDependencies  ++= Seq(
 
 resolvers ++= Seq(
             // other resolvers here
-            "Scala Tools Snapshots" at "http://scala-tools.org/repo-snapshots/",
+            "Scala Tools Snapshots" at "https://oss.sonatype.org/content/groups/scala-tools/",
             "ScalaNLP Maven2" at "http://repo.scalanlp.org/repo"
 )
 
